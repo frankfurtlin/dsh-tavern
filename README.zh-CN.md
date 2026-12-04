@@ -1,3 +1,18 @@
+# dsh-tavern 「酒馆」
+
+> **已归档（2026-12-04）。** 这个插件不再维护，已经从作者的 DSH 里移除。它是能跑的：
+> 角色卡应用挂进 DSH 面板、回复走 DSH 自己的模型通道流式输出。只是它属于"做起来有意思、
+> 做完几乎不用"的那一类——几个月里面板打开过屈指可数几次，却一直占着两个 systemd 服务、
+> 一个 Postgres 实例和一份 vendored 上游应用。
+>
+> 代码以只读方式留在这里供参考。接口不一定还跟当前 DSH 对得上，`app/` 下是第三方项目、
+> 有自己的许可证，这里的任何部分都不再跟进安全修复。想复活就 fork。
+>
+> 同一作者仍在维护的：[dsh-kb](https://github.com/frankfurtlin/dsh-kb) ·
+> [dsh-webpilot](https://github.com/frankfurtlin/dsh-webpilot) ·
+> [dsh-pocket](https://github.com/frankfurtlin/dsh-pocket) ·
+> [其余项目](https://github.com/frankfurtlin)。
+
 <div align="center">
 
 # dsh-tavern 「酒馆」

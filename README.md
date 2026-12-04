@@ -1,5 +1,21 @@
 # dsh-tavern
 
+> **Archived — 2026-12-04.** This plugin is no longer maintained and has been removed from the
+> author's DSH setup. It worked: a character-card app mounted in the DSH panel, streaming
+> replies from DSH's own model channel. It just turned out to be one of those things that is
+> interesting to build and rarely used afterwards — in several months the panel was opened a
+> handful of times while it kept two systemd services, a Postgres instance and a vendored
+> upstream app alive.
+>
+> The code stays here read-only for reference. Interfaces may not match current DSH, the
+> vendored app under `app/` is a third-party project with its own licences, and nothing here
+> is patched for security. If you want to revive it, fork it.
+>
+> Still maintained, same author: [dsh-kb](https://github.com/frankfurtlin/dsh-kb) ·
+> [dsh-webpilot](https://github.com/frankfurtlin/dsh-webpilot) ·
+> [dsh-pocket](https://github.com/frankfurtlin/dsh-pocket) ·
+> [the rest](https://github.com/frankfurtlin).
+
 A single-user character-card chat app inside DSH. Cards, single chats and 2–5 character group chats, streaming from DSH's current model.
 
 **English** · [简体中文](README.zh-CN.md)
