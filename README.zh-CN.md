@@ -175,7 +175,7 @@ curl -s http://127.0.0.1:8001/health/ready
 | `docs/architecture.md` | 实现架构：请求链路、网关、原生酒馆数据模型与 prompt 组装、面板结构、配置、风险 |
 | `docs/step6-native-tavern.md` | 酒馆 2.0 的设计与验收清单（当前设计） |
 | `docs/history/step1–step5*.md` | **历史设计**：故事模式 / 旧卡片空间 / 旧群聊 / 长期记忆 / P0–P2 体验；其中 UI 与服务端多已删除，仅作参考 |
-| `docs/testing.md` | 验收方法：静态检查 + 隔离实例真实浏览器 E2E |
+| `docs/testing.md` | 验收方法：零依赖单测 + 隔离实例真实浏览器 E2E |
 | `scripts/check.sh`、`verify.mjs` | 验收工具：静态检查 + 隔离实例端到端 |
 
 > 应用本体（`app/`）需要先在 host 上跑起来，插件才有内容可代理。单元随仓库分发：
@@ -258,8 +258,19 @@ secret 在插件启动（`apply`）时读入；读不到会打印告警，但不
 ```bash
 cd <你的 checkout 路径>
 
-node --check lib/index.js && node --check client.js   # 同 npm run check
-npm run check
+npm test        # 宿主半反代契约（13 条，零依赖、不到 1 秒）
+npm run check   # 语法检查
+```
+
+`npm test` 用 Node 自带的 `node --test`，**不启动 DSH、不启动酒馆应用、不下载浏览器**：
+它用一个假 ctx 拿到 `apply()` 注册的 handler，前面架真 HTTP 服务器，上游换成两个假服务，
+验证反代契约（登录闸门、前缀分流、可信头重签、旧 `/story` 别名、模型网关 Bearer、上游挂掉回 502）。
+
+首次跑浏览器版验收才需要装依赖：
+
+```bash
+PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --registry=https://registry.npmjs.org
+npx playwright install chromium-headless-shell     # ~280MB，只装 headless shell
 ```
 
 涉及 `/tavern` 反代、面板或应用 UI 的改动，请再跑端到端验收（真实浏览器）：

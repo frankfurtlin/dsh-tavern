@@ -43,13 +43,26 @@ import { existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import path from 'node:path'
 
-// playwright 装在兄弟仓库 hermes-site/tools 下（本仓库不带 node_modules）：
-// 路径运行时推导，可用 DSH_TAVERN_PLAYWRIGHT_MODULES 覆盖。
-const HERMES_TOOLS =
-  process.env.DSH_TAVERN_PLAYWRIGHT_MODULES ||
-  path.join(homedir(), 'workspace', 'hermes-site', 'tools', 'node_modules')
-const require = createRequire(HERMES_TOOLS + '/')
+// 插件根目录（本仓库），用于解析自身的 devDependency。
+const ROOT = path.dirname(new URL(import.meta.url).pathname)
+// playwright 是本仓库的 devDependency（npm i 后装在 ./node_modules），
+// 也可用 DSH_TAVERN_PLAYWRIGHT_MODULES 显式指向另一份。
+const MODULES_DIR =
+  process.env.DSH_TAVERN_PLAYWRIGHT_MODULES || path.join(ROOT, 'node_modules')
+let require
+try {
+  require = createRequire(path.join(MODULES_DIR, 'noop.js'))
+  require('playwright')
+} catch (error) {
+  console.error(
+    '[playwright] 没找到 playwright。在插件根目录跑一次：\n' +
+    '  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --registry=https://registry.npmjs.org\n' +
+    '  npx playwright install chromium-headless-shell',
+  )
+  throw error
+}
 const { chromium } = require('playwright')
+
 
 const args = process.argv.slice(2)
 function arg(name, fallback) {

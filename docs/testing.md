@@ -9,9 +9,37 @@
 设计见 [step6-native-tavern.md](./step6-native-tavern.md)，集成契约见
 [contract.md](./contract.md)；本文只讲怎么验、怎么读结果、有哪些坑。
 
-## 验收入口
+## 三层，从快到慢
 
-### `scripts/check.sh` —— 隔离验收（日常用，绝不动生产 3080）
+| 层 | 命令 | 耗时 | 依赖 | 覆盖什么 |
+|---|---|---|---|---|
+| 1. 契约单测 | `npm test` | **~0.2s** | **零依赖** | 宿主半 `lib/index.js` 的反代契约 |
+| 2. 静态检查 | `npm run check` / `scripts/check.sh --static` | ~1s | node | 语法、JSON、patch 文件、单测 |
+| 3. 隔离实例 E2E | `scripts/check.sh` | 分钟级 | 浏览器 + 跑得起来的 DSH | iframe 内真实应用行为 |
+
+日常改代码跑 1+2；动反代 / 面板 / 应用 UI 才需要 3。
+
+### 1. 契约单测（`test/proxy.test.mjs`）
+
+`node --test`，**不启动 DSH、不启动应用、不下载浏览器**：用一个假 ctx 收集 `apply()`
+注册的 handler，前面架一个真 HTTP 服务器，上游换成两个假服务（API / 静态）。
+验证的是安全与路由契约：
+
+- 未登录 401、来源不可信 403，且**请求不会到达上游**；
+- `/tavern/api/**`、`/health/**` 走 API 端口，其余走静态端口；`/tavern` 映射到 `/`；
+- 客户端自带的 `x-dsh-trusted` 必须被丢掉，只由本插件按自己的 secret 重新签发；`x-forwarded-*` 也重写；
+- 静态资源**不带**可信头；
+- `GET /story/**` → 302 到 `/tavern/**`（保留后缀与 query）；非 GET 不重定向、改写前缀后转发，body 不丢；
+- `/tavern-agent/v1/**` 只认 Bearer secret，没配 secret 一律 401；
+- 上游全挂 → 502，且响应文案不含端口 / 错误码。
+
+### 2. 静态检查
+
+`scripts/check.sh --static` 会把上面单测一起跑掉，另加语法检查与 `cordis.patch.yml` 存在性。
+
+### 3. 隔离实例 E2E
+
+#### `scripts/check.sh` —— 隔离验收（日常用，绝不动生产 3080）
 
 ```bash
 cd /opt/dsh/dsh-tavern

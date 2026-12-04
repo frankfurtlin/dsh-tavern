@@ -106,6 +106,13 @@ static_checks() {
   else
     skip "node --check client.js（client.js 尚未产出，owner: plugin-core）"
   fi
+  # 宿主半的零依赖单测（node --test）：不需要 DSH、不需要浏览器、不到 1 秒。
+  if compgen -G "$ROOT/test/*.test.mjs" >/dev/null; then
+    run "npm test（宿主半反代契约）" node --test "$ROOT"/test/*.test.mjs
+  else
+    skip "宿主半单测（test/*.test.mjs 尚未产出）"
+  fi
+
   if [[ -f "$ROOT/package.json" ]]; then
     if node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$ROOT/package.json" >/dev/null 2>&1; then
       ok "package.json 是合法 JSON"

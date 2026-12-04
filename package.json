@@ -36,6 +36,11 @@
     "docs"
   ],
   "scripts": {
-    "check": "node --check lib/index.js && node --check client.js"
+    "test": "node --test \"test/*.test.mjs\"",
+    "check": "node --check lib/index.js && node --check client.js",
+    "verify": "node verify.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
   }
 }
